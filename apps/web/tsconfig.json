@@ -1,0 +1,13 @@
+{
+  "extends": "@commerce/ts-config/nextjs.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@commerce/shared-types": ["../../packages/shared-types/global.types.d.ts"]
+    },
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/**/*.d.ts"],
+  "exclude": ["node_modules"]
+}

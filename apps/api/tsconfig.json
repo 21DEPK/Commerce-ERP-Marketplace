@@ -1,0 +1,13 @@
+{
+  "extends": "@commerce/ts-config/nestjs.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@commerce/shared-types": ["../../packages/shared-types/global.types.d.ts"]
+    },
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

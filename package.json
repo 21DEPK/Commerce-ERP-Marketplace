@@ -1,0 +1,27 @@
+{
+  "name": "commerce-marketplace",
+  "packageManager": "npm@11.6.2",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "npm run db:generate -w @commerce/api",
+    "db:migrate": "npm run db:migrate -w @commerce/api",
+    "db:seed": "npm run db:seed -w @commerce/api",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

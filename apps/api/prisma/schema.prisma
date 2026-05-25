@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  customer
+  seller
+  admin
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  processing
+  shipped
+  delivered
+  cancelled
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(customer)
+  shop         Shop?    @relation("ShopOwner")
+  orders       Order[]  @relation("CustomerOrders")
+  refreshTokens RefreshToken[]
+  auditLogs    AuditLog[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Shop {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  ownerId     String   @unique
+  owner       User     @relation("ShopOwner", fields: [ownerId], references: [id])
+  plugins     ShopPlugin[]
+  products    Product[]
+  orders      Order[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Plugin {
+  id          String   @id
+  slug        String   @unique
+  name        String
+  description String
+  version     String
+  category    String
+  isActive    Boolean  @default(true)
+  shops       ShopPlugin[]
+}
+
+model ShopPlugin {
+  shopId      String
+  pluginId    String
+  config      Json?
+  installedAt DateTime @default(now())
+  shop        Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  plugin      Plugin   @relation(fields: [pluginId], references: [id])
+  @@id([shopId, pluginId])
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  shopId    String
+  moduleId  String
+  name      String
+  sku       String
+  price     Decimal  @db.Decimal(12, 2)
+  stock     Int      @default(0)
+  unit      String
+  category  String?
+  imageUrl  String?
+  isActive  Boolean  @default(true)
+  metadata  Json?
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([shopId, moduleId, sku])
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  shopId       String
+  moduleId     String
+  customerId   String
+  customer     User        @relation("CustomerOrders", fields: [customerId], references: [id])
+  customerName String
+  status       OrderStatus @default(pending)
+  subtotal     Decimal     @db.Decimal(12, 2)
+  tax          Decimal     @db.Decimal(12, 2)
+  total        Decimal     @db.Decimal(12, 2)
+  notes        String?
+  items        OrderItem[]
+  shop         Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  productId   String
+  productName String
+  quantity    Int
+  unitPrice   Decimal @db.Decimal(12, 2)
+  total       Decimal @db.Decimal(12, 2)
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model InventoryLog {
+  id            String   @id @default(cuid())
+  shopId        String
+  moduleId      String
+  productId     String
+  quantityDelta Int
+  reason        String?
+  createdAt     DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String
+  metadata  Json?
+  createdAt DateTime @default(now())
+}
+
+model UploadedFile {
+  id        String   @id @default(cuid())
+  filename  String
+  path      String
+  mimeType  String
+  size      Int
+  url       String
+  createdAt DateTime @default(now())
+}

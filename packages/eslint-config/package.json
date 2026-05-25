@@ -1,0 +1,10 @@
+{
+  "name": "@commerce/eslint-config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": ["index.mjs", "nestjs.mjs"]
+}
